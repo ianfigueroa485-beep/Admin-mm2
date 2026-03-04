@@ -1,0 +1,176 @@
+-- ADMIN PANEL MM2
+-- USER AUTORIZADO
+local AdminUser = "iangkez2"
+
+local player = game.Players.LocalPlayer
+if player.Name ~= AdminUser then return end
+
+local UIS = game:GetService("UserInputService")
+
+-- GUI
+local gui = Instance.new("ScreenGui")
+gui.Name = "MM2AdminPanel"
+gui.Parent = player:WaitForChild("PlayerGui")
+
+-- LOADING
+local loading = Instance.new("Frame")
+loading.Size = UDim2.new(1,0,1,0)
+loading.BackgroundColor3 = Color3.fromRGB(35,35,55)
+loading.Parent = gui
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1,0,1,0)
+title.Text = "ADMIN PANEL MM2"
+title.TextScaled = true
+title.TextColor3 = Color3.new(1,1,1)
+title.BackgroundTransparency = 1
+title.Parent = loading
+
+task.wait(2)
+loading:Destroy()
+
+-- MAIN PANEL
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0,300,0,200)
+frame.Position = UDim2.new(0.3,0,0.3,0)
+frame.BackgroundColor3 = Color3.fromRGB(45,45,70)
+frame.Parent = gui
+
+-- TITLE BAR
+local bar = Instance.new("TextLabel")
+bar.Size = UDim2.new(1,0,0,30)
+bar.Text = "MM2 ADMIN PANEL"
+bar.TextColor3 = Color3.new(1,1,1)
+bar.BackgroundColor3 = Color3.fromRGB(25,25,40)
+bar.Parent = frame
+
+-- CLOSE
+local close = Instance.new("TextButton")
+close.Size = UDim2.new(0,30,0,30)
+close.Position = UDim2.new(1,-30,0,0)
+close.Text = "X"
+close.Parent = frame
+
+close.MouseButton1Click:Connect(function()
+frame:Destroy()
+end)
+
+-- MINIMIZE
+local mini = Instance.new("TextButton")
+mini.Size = UDim2.new(0,30,0,30)
+mini.Position = UDim2.new(1,-60,0,0)
+mini.Text = "--"
+mini.Parent = frame
+
+local minimized = false
+
+mini.MouseButton1Click:Connect(function()
+
+if minimized then
+frame.Size = UDim2.new(0,300,0,200)
+else
+frame.Size = UDim2.new(0,300,0,30)
+end
+
+minimized = not minimized
+
+end)
+
+-- DRAG
+local dragging = false
+local dragInput
+local dragStart
+local startPos
+
+bar.InputBegan:Connect(function(input)
+if input.UserInputType == Enum.UserInputType.MouseButton1 then
+dragging = true
+dragStart = input.Position
+startPos = frame.Position
+end
+end)
+
+bar.InputEnded:Connect(function(input)
+if input.UserInputType == Enum.UserInputType.MouseButton1 then
+dragging = false
+end
+end)
+
+UIS.InputChanged:Connect(function(input)
+
+if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+
+local delta = input.Position - dragStart
+
+frame.Position = UDim2.new(
+startPos.X.Scale,
+startPos.X.Offset + delta.X,
+startPos.Y.Scale,
+startPos.Y.Offset + delta.Y
+)
+
+end
+
+end)
+
+-- CHAT GLOBAL
+local textbox = Instance.new("TextBox")
+textbox.Size = UDim2.new(0.9,0,0,40)
+textbox.Position = UDim2.new(0.05,0,0.4,0)
+textbox.PlaceholderText = "Escribe mensaje global..."
+textbox.Parent = frame
+
+textbox.FocusLost:Connect(function(enter)
+
+if enter then
+
+local msg = textbox.Text
+
+game.ReplicatedStorage.DefaultChatSystemChatEvents.SayMessageRequest:FireServer(
+player.Name .. ": " .. msg,
+"All"
+)
+
+textbox.Text = ""
+
+end
+
+end)
+
+-- FLY
+local fly = false
+
+local flyButton = Instance.new("TextButton")
+flyButton.Size = UDim2.new(0.9,0,0,40)
+flyButton.Position = UDim2.new(0.05,0,0.7,0)
+flyButton.Text = "FLY"
+flyButton.Parent = frame
+
+flyButton.MouseButton1Click:Connect(function()
+
+fly = not fly
+
+local char = player.Character
+local hrp = char:WaitForChild("HumanoidRootPart")
+
+if fly then
+
+local bv = Instance.new("BodyVelocity")
+bv.Name = "FlyVelocity"
+bv.MaxForce = Vector3.new(9e9,9e9,9e9)
+bv.Parent = hrp
+
+while fly and bv.Parent do
+bv.Velocity = workspace.CurrentCamera.CFrame.LookVector * 50
+task.wait()
+end
+
+else
+
+if hrp:FindFirstChild("FlyVelocity") then
+hrp.FlyVelocity:Destroy()
+end
+
+end
+
+end)
